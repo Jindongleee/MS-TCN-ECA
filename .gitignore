@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+data/
+data_loso/
+data_wesad/
+data_dreamer/
+results/
+results_*/
+logs_*.log
+*.pt
+*.npy
+CASE_full/
+.venv/
