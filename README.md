@@ -1,6 +1,6 @@
 # MS-TCN-ECA
 
-A lightweight multi-scale temporal convolutional network with efficient channel attention for **ECG-based emotion recognition** (Valence / Arousal, 3-class).
+A PyTorch implementation of a lightweight multi-scale temporal convolutional network with efficient channel attention for **ECG-based emotion recognition** (Valence / Arousal, 3-class).
 
 > **KIICE 2026 Spring Conference** — 1st author, oral presentation (May 21, 2026)
 
@@ -28,7 +28,7 @@ Key design choices:
 - **Multi-scale dilated convolutions** capture short (QRS complex) and long (inter-beat, HRV trend) temporal patterns in parallel without stacking depth.
 - **ECA** adds channel-wise attention with only `k` extra parameters (no dimensionality reduction, unlike SE).
 - **Stochastic Depth** regularizes a deep dilation stack (up to dilation=32) so it generalizes on a small-N physiological dataset.
-- Full ablation grid (branch split, dilation schedule, ECA kernel size, SD on/off) is implemented as constructor arguments in `model.py`.
+- Full ablation grid (branch split, dilation schedule, ECA kernel size, SD on/off) is implemented as constructor arguments in `model.py`, so every ablation in the paper is a config change, not a code fork.
 
 ## Results (CASE dataset, 5-fold CV, 3-seed mean)
 
@@ -39,7 +39,7 @@ Key design choices:
 | ResNet + SENet + DWConv | 77.2% | 77.0% | 75.7% | 76.2% | 0.50 |
 | **MS-TCN-ECA (proposed)** | **84.3%** | **84.7%** | **83.7%** | **84.7%** | **0.27** |
 
-All baselines were implemented from scratch in PyTorch for a fair, identical training/evaluation pipeline (`trainer.py`) — same optimizer, scheduler, mixup, label smoothing, and class-weighted loss across every model.
+Every baseline above (including the Transformer) was implemented from scratch in PyTorch and run through the exact same training/evaluation pipeline (`trainer.py`) — identical optimizer, scheduler, mixup, label smoothing, class-weighted loss, and multi-seed 5-fold CV — so the comparison is apples-to-apples, not cherry-picked numbers from other papers.
 
 ## Repository Structure
 
@@ -47,6 +47,7 @@ All baselines were implemented from scratch in PyTorch for a fair, identical tra
 model.py              # MS-TCN-ECA-SD architecture (+ ablation switches)
 trainer.py            # shared training/eval: 5-fold CV, LOSO-CV, multi-seed aggregation
 train.py              # entry point reproducing the results table above
+train_loso.py         # subject-independent (Leave-One-Subject-Out) evaluation
 preprocess_case.py    # CASE raw signal -> filtered, windowed, labeled tensors
 compare/
   transformer.py       # patch-based 1D Transformer w/ CLS token baseline
@@ -72,6 +73,9 @@ python preprocess_case.py
 
 # 2. Train + evaluate (5-fold CV x 3 seeds, matches the results table)
 python train.py --target both
+
+# 3. Optional: subject-independent generalization check
+python train_loso.py --target both
 ```
 
 > Raw/preprocessed data files are not included in this repository. The CASE dataset must be obtained separately from its official source.
